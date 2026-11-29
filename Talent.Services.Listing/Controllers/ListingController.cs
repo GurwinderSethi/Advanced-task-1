@@ -245,24 +245,52 @@ namespace Talent.Services.Listing.Controllers
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "employer, recruiter")]
         public async Task<IActionResult> GetTalentWatchlistIds()
         {
-            //Your code here;
-            throw new NotImplementedException();
+            try
+            {
+                var ids = await _talentService.GetTalentWatchlistIds(_userAppContext.CurrentUserId);
+                return Json(new { Success = true, Data = ids });
+            }
+            catch (Exception)
+            {
+                return Json(new { Success = false, Message = "Error while loading watchlist" });
+            }
         }
 
         [HttpGet("getWatchlist")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "employer, recruiter")]
         public async Task<IActionResult> GetTalentWatchlist()
         {
-            //Your code here;
-            throw new NotImplementedException();
+            try
+            {
+                // Reuse the feed's snapshot mapping so watchlist cards look the same as feed cards.
+                var ids = await _talentService.GetTalentWatchlistIds(_userAppContext.CurrentUserId);
+                var talents = await _profileService.GetTalentSnapshotList(ids);
+                return Json(new { Success = true, Data = talents });
+            }
+            catch (Exception)
+            {
+                return Json(new { Success = false, Message = "Error while loading watchlist" });
+            }
         }
 
         [HttpPost("watchTalent")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "employer, recruiter")]
         public async Task<IActionResult> SetWatchlistStatusForTalent(string talentId, bool isWatching)
         {
-            //Your code here;
-            throw new NotImplementedException();
+            if (string.IsNullOrWhiteSpace(talentId))
+            {
+                return Json(new { Success = false, Message = "No talent selected" });
+            }
+
+            try
+            {
+                await _talentService.SetWatchingTalent(_userAppContext.CurrentUserId, talentId, isWatching);
+                return Json(new { Success = true });
+            }
+            catch (Exception)
+            {
+                return Json(new { Success = false, Message = "Error while updating watchlist" });
+            }
         }
     }
 }

@@ -497,7 +497,8 @@ namespace Talent.Services.Profile.Domain.Services
                 return new List<TalentSnapshotViewModel>();
             }
 
-            var talents = (await _userRepository.Get(x => idList.Contains(x.Id))).ToList();
+            // Skip deleted talents, e.g. one that was on an employer's watchlist and has since been deleted.
+            var talents = (await _userRepository.Get(x => idList.Contains(x.Id) && !x.IsDeleted)).ToList();
 
             // Return snapshots in the same order as the requested ids.
             var snapshots = new List<TalentSnapshotViewModel>();

@@ -5,6 +5,7 @@ import { Loader } from 'semantic-ui-react';
 import CompanyProfile from '../TalentFeed/CompanyProfile.jsx';
 import FollowingSuggestion from '../TalentFeed/FollowingSuggestion.jsx';
 import { BodyWrapper, loaderData } from '../Layout/BodyWrapper.jsx';
+import { loadWatchlistIds, setWatching } from '../Watchlist/watchlistApi.js';
 
 // Number of talents fetched per request.
 const LOAD_NUMBER = 5;
@@ -19,6 +20,7 @@ export default function TalentFeed() {
     const [feedData, setFeedData] = useState([]);
     const [loadingFeedData, setLoadingFeedData] = useState(false);
     const [companyDetails, setCompanyDetails] = useState(null);
+    const [watchlistIds, setWatchlistIds] = useState([]);
 
     // Paging state lives in a ref so the scroll listener (attached once) always sees current values.
     const paging = useRef({ position: 0, loading: false, hasMore: true });
@@ -102,6 +104,7 @@ export default function TalentFeed() {
         init();
         loadCompanyDetails();
         loadFeedData();
+        loadWatchlistIds(setWatchlistIds);
 
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
@@ -114,6 +117,15 @@ export default function TalentFeed() {
         }
     }, [feedData, loadingFeedData]);
 
+    const toggleWatch = (talentId, isWatching) => {
+        // Only update the star once the server has saved the change.
+        setWatching(talentId, isWatching, () => {
+            setWatchlistIds(previous => isWatching
+                ? previous.concat(talentId)
+                : previous.filter(id => id !== talentId));
+        });
+    };
+
     const renderFeed = () => {
         if (feedData.length === 0 && !loadingFeedData) {
             return <p>There are no talents found for your recruitment company</p>;
@@ -121,7 +133,14 @@ export default function TalentFeed() {
 
         return (
             <div>
-                {feedData.map(talent => <TalentCard key={talent.id} talent={talent} />)}
+                {feedData.map(talent =>
+                    <TalentCard
+                        key={talent.id}
+                        talent={talent}
+                        isWatched={watchlistIds.includes(talent.id)}
+                        onToggleWatch={toggleWatch}
+                    />
+                )}
                 <Loader active={loadingFeedData} inline='centered' />
             </div>
         );
