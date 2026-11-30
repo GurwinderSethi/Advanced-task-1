@@ -28,6 +28,13 @@ namespace Talent.Services.Profile.Domain.Services
         IFileService _fileService;
         private readonly ILogger<ProfileService> _logger;
 
+        // Server-side limits and allowed values. The browser enforces these too, but requests can be
+        // sent without the browser, so the server must not trust what it receives.
+        private const int MaxPreferredRoles = 10;
+        private const int MaxPreferredRoleLength = 50;
+        private static readonly string[] SkillCategories = { "Technical", "Professional" };
+        private static readonly string[] LanguageLevels = { "Basic", "Conversational", "Fluent", "Native/Bilingual" };
+
 
         public ProfileService(IUserAppContext userAppContext,
                               IRepository<UserLanguage> userLanguageRepository,
@@ -149,6 +156,21 @@ namespace Talent.Services.Profile.Domain.Services
                 existingTalent.Description = model.Description;
                 existingTalent.LinkedAccounts = model.LinkedAccounts ?? new LinkedAccounts();
                 existingTalent.JobSeekingStatus = model.JobSeekingStatus ?? new JobSeekingStatus();
+                // Same as the visa expiry: a calendar date, stored as UTC midnight so it doesn't shift a day.
+                if (existingTalent.JobSeekingStatus.AvailableDate.HasValue)
+                {
+                    existingTalent.JobSeekingStatus.AvailableDate = DateTime.SpecifyKind(
+                        existingTalent.JobSeekingStatus.AvailableDate.Value.Date, DateTimeKind.Utc);
+                }
+                // Trim roles, drop blanks, over-long roles and case-insensitive duplicates, and cap the count,
+                // so the list stays small and clean whatever the client sends.
+                existingTalent.JobSeekingStatus.PreferredRoles = (existingTalent.JobSeekingStatus.PreferredRoles ?? new List<string>())
+                    .Where(role => !string.IsNullOrWhiteSpace(role))
+                    .Select(role => role.Trim())
+                    .Where(role => role.Length <= MaxPreferredRoleLength)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Take(MaxPreferredRoles)
+                    .ToList();
                 existingTalent.UpdatedBy = updaterId;
                 existingTalent.UpdatedOn = DateTime.Now;
 
@@ -561,12 +583,20 @@ namespace Talent.Services.Profile.Domain.Services
         {
             original.ExperienceLevel = model.Level;
             original.Skill = model.Name;
+            original.Category = AllowedValueOrNull(model.Category, SkillCategories);
         }
 
         protected void UpdateLanguageFromView(AddLanguageViewModel model, UserLanguage original)
         {
             original.LanguageLevel = model.Level;
+            original.WrittenLevel = AllowedValueOrNull(model.WrittenLevel, LanguageLevels);
             original.Language = model.Name;
+        }
+
+        // Only store values from a fixed list; anything else (including made-up or oversized text) is dropped.
+        private static string AllowedValueOrNull(string value, string[] allowed)
+        {
+            return allowed.Contains(value) ? value : null;
         }
 
         protected void UpdateExperienceFromView(ExperienceViewModel model, UserExperience original)
@@ -588,7 +618,8 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 Id = skill.Id,
                 Level = skill.ExperienceLevel,
-                Name = skill.Skill
+                Name = skill.Skill,
+                Category = skill.Category
             };
         }
 
@@ -598,6 +629,7 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 Id = language.Id,
                 Level = language.LanguageLevel,
+                WrittenLevel = language.WrittenLevel,
                 Name = language.Language,
                 CurrentUserId = language.UserId
             };

@@ -101,11 +101,14 @@ namespace Talent.Common.Models
     {
         public string Status { get; set; }
         public DateTime? AvailableDate { get; set; }
+        // Roles the talent would like to be considered for, e.g. "Frontend Developer".
+        public List<string> PreferredRoles { get; set; }
 
         public JobSeekingStatus()
         {
             Status = "";
             AvailableDate = null;
+            PreferredRoles = new List<string>();
         }
     }
 }

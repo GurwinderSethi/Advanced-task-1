@@ -14,6 +14,12 @@ const skillLevels = [
     { value: 'Expert', title: 'Expert' }
 ];
 
+// Technical skills (e.g. C#, React) vs professional competencies (e.g. communication, leadership).
+const skillCategories = [
+    { value: 'Technical', title: 'Technical' },
+    { value: 'Professional', title: 'Professional' }
+];
+
 export default class Skill extends React.Component {
     constructor(props) {
         super(props);
@@ -23,6 +29,7 @@ export default class Skill extends React.Component {
             showAddForm: false,
             newSkill: {
                 name: '',
+                category: 'Technical',
                 level: ''
             }
         };
@@ -49,6 +56,7 @@ export default class Skill extends React.Component {
             showAddForm: false,
             newSkill: {
                 name: '',
+                category: 'Technical',
                 level: ''
             }
         });
@@ -136,6 +144,7 @@ export default class Skill extends React.Component {
                         <div className='ui row-padded'>
                             <SkillAddForm
                                 name={this.state.newSkill.name}
+                                category={this.state.newSkill.category}
                                 level={this.state.newSkill.level}
                                 controlFunc={this.handleChange}
                                 save={this.saveSkill}
@@ -150,6 +159,9 @@ export default class Skill extends React.Component {
                             <tr>
                                 <th>
                                     Skill
+                                </th>
+                                <th>
+                                    Category
                                 </th>
                                 <th>
                                     Level
@@ -186,6 +198,7 @@ class SkillItem extends React.Component {
         this.state = {
             showEditForm: false,
             name: '',
+            category: '',
             level: ''
         }
 
@@ -200,6 +213,7 @@ class SkillItem extends React.Component {
         this.setState({
             showEditForm: true,
             name: this.props.skillData.name,
+            category: this.props.skillData.category || '',
             level: this.props.skillData.level
         });
     }
@@ -218,6 +232,7 @@ class SkillItem extends React.Component {
         const skill = {
             id: this.props.skillData.id,
             name: this.state.name,
+            category: this.state.category,
             level: this.state.level
         };
 
@@ -242,9 +257,10 @@ class SkillItem extends React.Component {
     renderEdit() {
         return (
             <tr>
-                <td colSpan='3'>
+                <td colSpan='4'>
                     <SkillEditForm
                         name={this.state.name}
+                        category={this.state.category}
                         level={this.state.level}
                         controlFunc={this.handleChange}
                         save={this.saveEdit}
@@ -259,6 +275,7 @@ class SkillItem extends React.Component {
         return (
             <tr>
                 <td>{this.props.skillData.name}</td>
+                <td>{this.props.skillData.category || '-'}</td>
                 <td>{this.props.skillData.level}</td>
                 <td className='right aligned'>
                     <i className='icon write' onClick={this.openEdit} />
@@ -278,6 +295,7 @@ SkillItem.propTypes = {
     skillData: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
+        category: PropTypes.string,
         level: PropTypes.string
     }).isRequired,
     updateSkill: PropTypes.func.isRequired
@@ -286,7 +304,7 @@ SkillItem.propTypes = {
 function SkillAddForm(props) {
     return (
         <div className='ui grid'>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <SingleInput
                     inputType='text'
                     placeholder='Add Skill'
@@ -297,7 +315,16 @@ function SkillAddForm(props) {
                     isError={false}
                 />
             </div>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
+                <Select
+                    name='category'
+                    placeholder='Category'
+                    selectedOption={props.category}
+                    controlFunc={props.controlFunc}
+                    options={skillCategories}
+                />
+            </div>
+            <div className='ui four wide column'>
                 <Select
                     name='level'
                     placeholder='Skill Level'
@@ -306,7 +333,7 @@ function SkillAddForm(props) {
                     options={skillLevels}
                 />
             </div>
-            <div className='ui six wide column'>
+            <div className='ui four wide column'>
                 <button type='button' className='ui teal button' onClick={props.save}>
                     Add
                 </button>
@@ -321,7 +348,7 @@ function SkillAddForm(props) {
 function SkillEditForm(props) {
     return (
         <div className='ui grid'>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <SingleInput
                     inputType='text'
                     placeholder='Add Skill'
@@ -332,7 +359,16 @@ function SkillEditForm(props) {
                     isError={false}
                 />
             </div>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
+                <Select
+                    name='category'
+                    placeholder='Category'
+                    selectedOption={props.category}
+                    controlFunc={props.controlFunc}
+                    options={skillCategories}
+                />
+            </div>
+            <div className='ui four wide column'>
                 <Select
                     name='level'
                     placeholder='Skill Level'
@@ -341,7 +377,7 @@ function SkillEditForm(props) {
                     options={skillLevels}
                 />
             </div>
-            <div className='ui six wide column'>
+            <div className='ui four wide column'>
                 <button type='button' className='ui primary basic button' onClick={props.save}>Update</button>
                 <button type='button' className='ui negative basic button' onClick={props.cancel}>Cancel</button>
             </div>

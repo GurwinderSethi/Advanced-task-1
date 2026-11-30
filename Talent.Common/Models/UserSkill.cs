@@ -16,6 +16,8 @@ namespace Talent.Common.Models
         [BsonRepresentation(BsonType.ObjectId)]
         public string UserId { get; set; }
         public string Skill { get; set; }
+        // "Technical" or "Professional"; empty for skills saved before it was added.
+        public string Category { get; set; }
         public string ExperienceLevel { get; set; }
     }
 }
