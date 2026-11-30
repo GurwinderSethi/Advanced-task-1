@@ -579,6 +579,7 @@ namespace Talent.Services.Profile.Domain.Services
         protected void UpdateLanguageFromView(AddLanguageViewModel model, UserLanguage original)
         {
             original.LanguageLevel = model.Level;
+            original.WrittenLevel = model.WrittenLevel;
             original.Language = model.Name;
         }
 
@@ -611,6 +612,7 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 Id = language.Id,
                 Level = language.LanguageLevel,
+                WrittenLevel = language.WrittenLevel,
                 Name = language.Language,
                 CurrentUserId = language.UserId
             };
