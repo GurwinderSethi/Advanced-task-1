@@ -17,7 +17,7 @@ function LinkIcon({ iconName, url, label }) {
     );
 }
 
-export default function TalentCard({ talent }) {
+export default function TalentCard({ talent, isWatched, onToggleWatch }) {
     const [showProfile, setShowProfile] = useState(false);
     const skills = talent.skills || [];
 
@@ -51,7 +51,21 @@ export default function TalentCard({ talent }) {
     return (
         <div className="ui fluid card talent-card">
             <div className="content">
-                <i className="right floated star icon" />
+                {onToggleWatch
+                    ? <Popup
+                        trigger={
+                            <Icon
+                                className='right floated'
+                                name={isWatched ? 'star' : 'star outline'}
+                                color={isWatched ? 'yellow' : undefined}
+                                link
+                                onClick={() => onToggleWatch(talent.id, !isWatched)}
+                            />
+                        }
+                        content={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
+                    />
+                    : <i className="right floated star outline icon" />
+                }
                 <div className="header">{talent.name}</div>
             </div>
 
@@ -94,5 +108,9 @@ TalentCard.propTypes = {
         skills: PropTypes.arrayOf(PropTypes.string),
         linkedIn: PropTypes.string,
         github: PropTypes.string
-    }).isRequired
+    }).isRequired,
+    // Whether the current employer is watching this talent (filled star).
+    isWatched: PropTypes.bool,
+    // Called with (talentId, isWatching) when the star is clicked. Without it the star is display-only.
+    onToggleWatch: PropTypes.func
 };
