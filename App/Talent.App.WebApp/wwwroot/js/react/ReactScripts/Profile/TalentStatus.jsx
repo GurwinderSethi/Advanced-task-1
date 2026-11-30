@@ -4,6 +4,8 @@ import { ChildSingleInput } from '../Form/SingleInput.jsx';
 
 // The status whose availability date the talent fills in.
 const AVAILABLE_LATER = 'later';
+// Same limit the server enforces.
+const MAX_PREFERRED_ROLES = 10;
 
 export default class TalentStatus extends React.Component {
     constructor(props) {
@@ -38,6 +40,10 @@ export default class TalentStatus extends React.Component {
     addRole() {
         const role = this.state.newRole.trim();
         if (role === '') {
+            return;
+        }
+        if (this.preferredRoles().length >= MAX_PREFERRED_ROLES) {
+            TalentUtil.notification.show(`You can add up to ${MAX_PREFERRED_ROLES} preferred roles`, "error", null, null);
             return;
         }
         if (this.preferredRoles().some(existing => existing.toLowerCase() === role.toLowerCase())) {
