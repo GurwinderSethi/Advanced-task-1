@@ -9,8 +9,47 @@ export default class TalentStatus extends React.Component {
     constructor(props) {
         super(props);
 
+        this.state = {
+            newRole: ''
+        };
+
         this.handleChange = this.handleChange.bind(this);
         this.handleDateChange = this.handleDateChange.bind(this);
+        this.handleRoleChange = this.handleRoleChange.bind(this);
+        this.handleRoleKeyDown = this.handleRoleKeyDown.bind(this);
+        this.addRole = this.addRole.bind(this);
+    }
+
+    preferredRoles() {
+        return this.props.jobStatus.preferredRoles || [];
+    }
+
+    handleRoleChange(event) {
+        this.setState({ newRole: event.target.value });
+    }
+
+    handleRoleKeyDown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            this.addRole();
+        }
+    }
+
+    addRole() {
+        const role = this.state.newRole.trim();
+        if (role === '') {
+            return;
+        }
+        if (this.preferredRoles().some(existing => existing.toLowerCase() === role.toLowerCase())) {
+            TalentUtil.notification.show(`${role} is already in your preferred roles`, "error", null, null);
+            return;
+        }
+        this.saveJobStatus({ preferredRoles: this.preferredRoles().concat(role) });
+        this.setState({ newRole: '' });
+    }
+
+    removeRole(role) {
+        this.saveJobStatus({ preferredRoles: this.preferredRoles().filter(existing => existing !== role) });
     }
 
     // Save a change to the job seeking status, keeping its other fields.
@@ -47,6 +86,38 @@ export default class TalentStatus extends React.Component {
                     errorMessage='Please choose the date you will be available from'
                     isError={availableDate === ''}
                 />
+            </div>
+        );
+    }
+
+    renderPreferredRoles() {
+        const roles = this.preferredRoles();
+
+        return (
+            <div className='field'>
+                <label>Preferred roles</label>
+                <div>
+                    {roles.length === 0
+                        ? <span>No preferred roles yet</span>
+                        : roles.map(role =>
+                            <span key={role} className='ui teal label'>
+                                {role}
+                                <i className='delete icon' onClick={() => this.removeRole(role)} />
+                            </span>
+                        )
+                    }
+                </div>
+                <div className='ui action input'>
+                    <input
+                        type='text'
+                        placeholder='e.g. Frontend Developer'
+                        maxLength={50}
+                        value={this.state.newRole}
+                        onChange={this.handleRoleChange}
+                        onKeyDown={this.handleRoleKeyDown}
+                    />
+                    <button type='button' className='ui teal button' onClick={this.addRole}>Add</button>
+                </div>
             </div>
         );
     }
@@ -106,6 +177,7 @@ export default class TalentStatus extends React.Component {
                     </div>
                 </div>
                 {this.props.jobStatus.status === AVAILABLE_LATER && this.renderAvailableDate()}
+                {this.renderPreferredRoles()}
             </div>
         );
     }

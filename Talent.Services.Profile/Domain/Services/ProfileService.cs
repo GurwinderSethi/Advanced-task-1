@@ -155,6 +155,13 @@ namespace Talent.Services.Profile.Domain.Services
                     existingTalent.JobSeekingStatus.AvailableDate = DateTime.SpecifyKind(
                         existingTalent.JobSeekingStatus.AvailableDate.Value.Date, DateTimeKind.Utc);
                 }
+                // Trim roles and drop blanks and case-insensitive duplicates, so the list stays clean
+                // whatever the client sends.
+                existingTalent.JobSeekingStatus.PreferredRoles = (existingTalent.JobSeekingStatus.PreferredRoles ?? new List<string>())
+                    .Where(role => !string.IsNullOrWhiteSpace(role))
+                    .Select(role => role.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
                 existingTalent.UpdatedBy = updaterId;
                 existingTalent.UpdatedOn = DateTime.Now;
 
