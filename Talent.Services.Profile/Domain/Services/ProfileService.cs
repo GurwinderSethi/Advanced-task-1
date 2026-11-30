@@ -574,6 +574,7 @@ namespace Talent.Services.Profile.Domain.Services
         {
             original.ExperienceLevel = model.Level;
             original.Skill = model.Name;
+            original.Category = model.Category;
         }
 
         protected void UpdateLanguageFromView(AddLanguageViewModel model, UserLanguage original)
@@ -602,7 +603,8 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 Id = skill.Id,
                 Level = skill.ExperienceLevel,
-                Name = skill.Skill
+                Name = skill.Skill,
+                Category = skill.Category
             };
         }
 
