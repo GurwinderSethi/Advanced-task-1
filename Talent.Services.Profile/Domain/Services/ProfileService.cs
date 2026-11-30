@@ -149,6 +149,12 @@ namespace Talent.Services.Profile.Domain.Services
                 existingTalent.Description = model.Description;
                 existingTalent.LinkedAccounts = model.LinkedAccounts ?? new LinkedAccounts();
                 existingTalent.JobSeekingStatus = model.JobSeekingStatus ?? new JobSeekingStatus();
+                // Same as the visa expiry: a calendar date, stored as UTC midnight so it doesn't shift a day.
+                if (existingTalent.JobSeekingStatus.AvailableDate.HasValue)
+                {
+                    existingTalent.JobSeekingStatus.AvailableDate = DateTime.SpecifyKind(
+                        existingTalent.JobSeekingStatus.AvailableDate.Value.Date, DateTimeKind.Utc);
+                }
                 existingTalent.UpdatedBy = updaterId;
                 existingTalent.UpdatedOn = DateTime.Now;
 
