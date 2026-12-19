@@ -70,10 +70,13 @@ namespace Talent.Services.Profile.Domain.Services
                 return null;
             }
 
-            // The two lookups are independent, so run them concurrently.
+            // The three lookups are independent, so run them concurrently.
+            // S3 links expire after an hour, so a fresh one is made each time the profile loads.
+            var photoUrlTask = GetFileUrlOrEmpty(profile.ProfilePhoto, FileType.ProfilePhoto);
             var videoUrlTask = GetFileUrlOrEmpty(profile.VideoName, FileType.UserVideo);
             var cvUrlTask = GetFileUrlOrEmpty(profile.CvName, FileType.UserCV);
-            await Task.WhenAll(videoUrlTask, cvUrlTask);
+            await Task.WhenAll(photoUrlTask, videoUrlTask, cvUrlTask);
+            var photoUrl = await photoUrlTask;
             var videoUrl = await videoUrlTask;
             var cvUrl = await cvUrlTask;
 
@@ -99,7 +102,7 @@ namespace Talent.Services.Profile.Domain.Services
                 VisaStatus = profile.VisaStatus,
                 VisaExpiryDate = profile.VisaExpiryDate,
                 ProfilePhoto = profile.ProfilePhoto,
-                ProfilePhotoUrl = profile.ProfilePhotoUrl,
+                ProfilePhotoUrl = photoUrl,
                 VideoName = profile.VideoName,
                 VideoUrl = videoUrl,
                 CvName = profile.CvName,
@@ -271,7 +274,8 @@ namespace Talent.Services.Profile.Domain.Services
                     PrimaryContact = profile.PrimaryContact,
                     Skills = skills,
                     ProfilePhoto = profile.ProfilePhoto,
-                    ProfilePhotoUrl = profile.ProfilePhotoUrl,
+                    // S3 links expire, so make a fresh one rather than returning the stored link.
+                    ProfilePhotoUrl = await GetFileUrlOrEmpty(profile.ProfilePhoto, FileType.ProfilePhoto),
                     VideoName = profile.VideoName,
                     VideoUrl = videoUrl,
                     DisplayProfile = profile.DisplayProfile,
@@ -667,15 +671,17 @@ namespace Talent.Services.Profile.Domain.Services
                 .OrderByDescending(x => x.Start)
                 .FirstOrDefault();
 
+            // S3 links expire, so make fresh ones rather than returning the stored photo link.
+            var photoUrlTask = GetFileUrlOrEmpty(talent.ProfilePhoto, FileType.ProfilePhoto);
             var videoUrlTask = GetFileUrlOrEmpty(talent.VideoName, FileType.UserVideo);
             var cvUrlTask = GetFileUrlOrEmpty(talent.CvName, FileType.UserCV);
-            await Task.WhenAll(videoUrlTask, cvUrlTask);
+            await Task.WhenAll(photoUrlTask, videoUrlTask, cvUrlTask);
 
             return new TalentSnapshotViewModel
             {
                 Id = talent.Id,
                 Name = name,
-                PhotoId = talent.ProfilePhotoUrl,
+                PhotoId = await photoUrlTask,
                 VideoUrl = await videoUrlTask,
                 CVUrl = await cvUrlTask,
                 Summary = talent.Summary,
