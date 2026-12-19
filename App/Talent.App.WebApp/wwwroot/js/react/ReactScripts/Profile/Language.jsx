@@ -24,7 +24,8 @@ export default class Language extends React.Component {
             showAddForm: false,
             newLanguage: {
                 name: '',
-                level: ''
+                level: '',
+                writtenLevel: ''
             }
         };
 
@@ -50,7 +51,8 @@ export default class Language extends React.Component {
             showAddForm: false,
             newLanguage: {
                 name: '',
-                level: ''
+                level: '',
+                writtenLevel: ''
             }
         });
     }
@@ -138,6 +140,7 @@ export default class Language extends React.Component {
                             <LanguageAddForm
                                 name={this.state.newLanguage.name}
                                 level={this.state.newLanguage.level}
+                                writtenLevel={this.state.newLanguage.writtenLevel}
                                 controlFunc={this.handleChange}
                                 save={this.saveLanguage}
                                 cancel={this.closeAdd}
@@ -153,7 +156,10 @@ export default class Language extends React.Component {
                                     Language
                                 </th>
                                 <th>
-                                    Level
+                                    Spoken
+                                </th>
+                                <th>
+                                    Written
                                 </th>
                                 <th>
                                     <button type='button' className='ui right floated button' onClick={this.openAdd}>
@@ -186,7 +192,8 @@ class LanguageItem extends React.Component {
         this.state = {
             showEditForm: false,
             name: '',
-            level: ''
+            level: '',
+            writtenLevel: ''
         }
 
         this.openEdit = this.openEdit.bind(this);
@@ -200,7 +207,8 @@ class LanguageItem extends React.Component {
         this.setState({
             showEditForm: true,
             name: this.props.languageData.name,
-            level: this.props.languageData.level
+            level: this.props.languageData.level,
+            writtenLevel: this.props.languageData.writtenLevel || ''
         });
     }
 
@@ -218,7 +226,8 @@ class LanguageItem extends React.Component {
         const language = {
             id: this.props.languageData.id,
             name: this.state.name,
-            level: this.state.level
+            level: this.state.level,
+            writtenLevel: this.state.writtenLevel
         };
 
         // Only close the form if the parent accepted the change (it rejects duplicate names).
@@ -242,10 +251,11 @@ class LanguageItem extends React.Component {
     renderEdit() {
         return (
             <tr>
-                <td colSpan='3'>
+                <td colSpan='4'>
                     <LanguageEditForm
                         name={this.state.name}
                         level={this.state.level}
+                        writtenLevel={this.state.writtenLevel}
                         controlFunc={this.handleChange}
                         save={this.saveEdit}
                         cancel={this.closeEdit}
@@ -260,6 +270,7 @@ class LanguageItem extends React.Component {
             <tr>
                 <td>{this.props.languageData.name}</td>
                 <td>{this.props.languageData.level}</td>
+                <td>{this.props.languageData.writtenLevel || '-'}</td>
                 <td className='right aligned'>
                     <i className='icon write' onClick={this.openEdit} />
                     <Popup
@@ -278,7 +289,8 @@ LanguageItem.propTypes = {
     languageData: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
-        level: PropTypes.string
+        level: PropTypes.string,
+        writtenLevel: PropTypes.string
     }).isRequired,
     updateLanguage: PropTypes.func.isRequired
 };
@@ -286,7 +298,7 @@ LanguageItem.propTypes = {
 function LanguageAddForm(props) {
     return (
         <div className='ui grid'>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <SingleInput
                     inputType='text'
                     placeholder='Add Language'
@@ -297,16 +309,25 @@ function LanguageAddForm(props) {
                     isError={false}
                 />
             </div>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <Select
                     name='level'
-                    placeholder='Language Level'
+                    placeholder='Spoken Level'
                     selectedOption={props.level}
                     controlFunc={props.controlFunc}
                     options={languageLevels}
                 />
             </div>
-            <div className='ui six wide column'>
+            <div className='ui four wide column'>
+                <Select
+                    name='writtenLevel'
+                    placeholder='Written Level'
+                    selectedOption={props.writtenLevel}
+                    controlFunc={props.controlFunc}
+                    options={languageLevels}
+                />
+            </div>
+            <div className='ui four wide column'>
                 <button type='button' className='ui teal button' onClick={props.save}>
                     Add
                 </button>
@@ -321,7 +342,7 @@ function LanguageAddForm(props) {
 function LanguageEditForm(props) {
     return (
         <div className='ui grid'>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <SingleInput
                     inputType='text'
                     placeholder='Add Language'
@@ -332,16 +353,25 @@ function LanguageEditForm(props) {
                     isError={false}
                 />
             </div>
-            <div className='ui five wide column'>
+            <div className='ui four wide column'>
                 <Select
                     name='level'
-                    placeholder='Language Level'
+                    placeholder='Spoken Level'
                     selectedOption={props.level}
                     controlFunc={props.controlFunc}
                     options={languageLevels}
                 />
             </div>
-            <div className='ui six wide column'>
+            <div className='ui four wide column'>
+                <Select
+                    name='writtenLevel'
+                    placeholder='Written Level'
+                    selectedOption={props.writtenLevel}
+                    controlFunc={props.controlFunc}
+                    options={languageLevels}
+                />
+            </div>
+            <div className='ui four wide column'>
                 <button type='button' className='ui primary basic button' onClick={props.save}>
                     Update
                 </button>

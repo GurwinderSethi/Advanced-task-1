@@ -42,7 +42,8 @@ export default class AccountProfile extends React.Component {
                 },
                 jobSeekingStatus: {
                     status: "",
-                    availableDate: null
+                    availableDate: null,
+                    preferredRoles: []
                 }
             },
             loaderData: loaderData,

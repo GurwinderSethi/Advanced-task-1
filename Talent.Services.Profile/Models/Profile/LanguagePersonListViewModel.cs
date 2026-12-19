@@ -15,7 +15,9 @@ namespace Talent.Services.Profile.Models.Profile
     public class AddLanguageViewModel
     {
         public string Name { get; set; }
+        // Spoken level.
         public string Level { get; set; }
+        public string WrittenLevel { get; set; }
         public string Id { get; set; }
         public string CurrentUserId { get; set; }
     }
