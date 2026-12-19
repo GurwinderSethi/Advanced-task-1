@@ -12,6 +12,7 @@ using Talent.Services.Profile.Models;
 using Microsoft.AspNetCore.Http;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using Talent.Common.Security;
 using Microsoft.Extensions.Logging;
 
@@ -70,10 +71,13 @@ namespace Talent.Services.Profile.Domain.Services
                 return null;
             }
 
-            // The two lookups are independent, so run them concurrently.
+            // The three lookups are independent, so run them concurrently.
+            // S3 links expire after an hour, so a fresh one is made each time the profile loads.
+            var photoUrlTask = GetFileUrlOrEmpty(profile.ProfilePhoto, FileType.ProfilePhoto);
             var videoUrlTask = GetFileUrlOrEmpty(profile.VideoName, FileType.UserVideo);
             var cvUrlTask = GetFileUrlOrEmpty(profile.CvName, FileType.UserCV);
-            await Task.WhenAll(videoUrlTask, cvUrlTask);
+            await Task.WhenAll(photoUrlTask, videoUrlTask, cvUrlTask);
+            var photoUrl = await photoUrlTask;
             var videoUrl = await videoUrlTask;
             var cvUrl = await cvUrlTask;
 
@@ -99,7 +103,7 @@ namespace Talent.Services.Profile.Domain.Services
                 VisaStatus = profile.VisaStatus,
                 VisaExpiryDate = profile.VisaExpiryDate,
                 ProfilePhoto = profile.ProfilePhoto,
-                ProfilePhotoUrl = profile.ProfilePhotoUrl,
+                ProfilePhotoUrl = photoUrl,
                 VideoName = profile.VideoName,
                 VideoUrl = videoUrl,
                 CvName = profile.CvName,
@@ -121,6 +125,13 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 // A talent may only update their own profile, never one picked by the id in the request body.
                 if (model == null || string.IsNullOrWhiteSpace(model.Id) || model.Id != updaterId)
+                {
+                    return false;
+                }
+
+                // Refuse the whole save if a link isn't a real LinkedIn/GitHub profile URL, so a request sent
+                // without the form can't store something like "javascript:..." that runs when clicked.
+                if (!IsValidLinkedAccounts(model.LinkedAccounts))
                 {
                     return false;
                 }
@@ -271,7 +282,8 @@ namespace Talent.Services.Profile.Domain.Services
                     PrimaryContact = profile.PrimaryContact,
                     Skills = skills,
                     ProfilePhoto = profile.ProfilePhoto,
-                    ProfilePhotoUrl = profile.ProfilePhotoUrl,
+                    // S3 links expire, so make a fresh one rather than returning the stored link.
+                    ProfilePhotoUrl = await GetFileUrlOrEmpty(profile.ProfilePhoto, FileType.ProfilePhoto),
                     VideoName = profile.VideoName,
                     VideoUrl = videoUrl,
                     DisplayProfile = profile.DisplayProfile,
@@ -394,6 +406,18 @@ namespace Talent.Services.Profile.Domain.Services
 
             return false;
 
+        }
+
+        // The same rules as the profile form (SocialMediaLinkedAccount.jsx). Empty links are allowed.
+        // \z rather than $, because in .NET $ also matches before a trailing newline.
+        private static readonly Regex LinkedInUrl = new Regex(@"^https://(www\.)?linkedin\.com/in/.{3,100}/?\z", RegexOptions.Compiled);
+        private static readonly Regex GithubUrl = new Regex(@"^https://(www\.)?github\.com/[a-zA-Z0-9\-]{1,39}/?\z", RegexOptions.Compiled);
+
+        private static bool IsValidLinkedAccounts(LinkedAccounts accounts)
+        {
+            return accounts == null
+                || ((string.IsNullOrEmpty(accounts.LinkedIn) || LinkedInUrl.IsMatch(accounts.LinkedIn))
+                    && (string.IsNullOrEmpty(accounts.Github) || GithubUrl.IsMatch(accounts.Github)));
         }
 
         private const long MaxPhotoBytes = 5 * 1024 * 1024;
@@ -667,15 +691,17 @@ namespace Talent.Services.Profile.Domain.Services
                 .OrderByDescending(x => x.Start)
                 .FirstOrDefault();
 
+            // S3 links expire, so make fresh ones rather than returning the stored photo link.
+            var photoUrlTask = GetFileUrlOrEmpty(talent.ProfilePhoto, FileType.ProfilePhoto);
             var videoUrlTask = GetFileUrlOrEmpty(talent.VideoName, FileType.UserVideo);
             var cvUrlTask = GetFileUrlOrEmpty(talent.CvName, FileType.UserCV);
-            await Task.WhenAll(videoUrlTask, cvUrlTask);
+            await Task.WhenAll(photoUrlTask, videoUrlTask, cvUrlTask);
 
             return new TalentSnapshotViewModel
             {
                 Id = talent.Id,
                 Name = name,
-                PhotoId = talent.ProfilePhotoUrl,
+                PhotoId = await photoUrlTask,
                 VideoUrl = await videoUrlTask,
                 CVUrl = await cvUrlTask,
                 Summary = talent.Summary,

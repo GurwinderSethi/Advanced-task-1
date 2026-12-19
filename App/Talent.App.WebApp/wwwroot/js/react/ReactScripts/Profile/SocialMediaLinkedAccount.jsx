@@ -40,7 +40,7 @@ export default class SocialMediaLinkedAccount extends React.Component {
             case 'linkedIn':
                 // A LinkedIn profile url must have between 3 and 100 letters or numbers. Taken from the site when you edit your custom URL.
                 // Accented characters are allowed which makes checking quite convoluted.
-                if (event.target.value && !/^https:\/\/(www.)?linkedin.com\/in\/.{3,100}\/?$/.test(event.target.value)) {
+                if (event.target.value && !/^https:\/\/(www\.)?linkedin\.com\/in\/.{3,100}\/?$/.test(event.target.value)) {
                     validLinkedIn = false;
                 } else {
                     validLinkedIn = true;
@@ -51,7 +51,7 @@ export default class SocialMediaLinkedAccount extends React.Component {
                 // A GitHub profile url must have at least 1 alphanumeric character up to 39 maximum.
                 // Also allowed is single hyphens but not at the beginning or end.
                 // This RegExp will become quite large trying to follow the previous rule so we'll just allow hyphens anywhere.
-                if (event.target.value && !/^https:\/\/(www.)?github.com\/[a-zA-Z0-9\-]{1,39}\/?$/.test(event.target.value)) {
+                if (event.target.value && !/^https:\/\/(www\.)?github\.com\/[a-zA-Z0-9\-]{1,39}\/?$/.test(event.target.value)) {
                     validGitHub = false;
                 } else {
                     validGitHub = true;
