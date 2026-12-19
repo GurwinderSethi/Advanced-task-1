@@ -470,7 +470,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (Exception e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load talent" });
             }
         }
         #endregion
@@ -488,7 +489,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (MongoException e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load talent list" });
             }
         }
 
@@ -503,7 +505,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (MongoException e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load employer list" });
             }
         }
 
@@ -521,7 +524,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (MongoException e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load employer list" });
             }
         }
 
@@ -536,7 +540,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (MongoException e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load talent list" });
             }
         }
 
@@ -551,7 +556,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (MongoException e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load suggestions" });
             }
         }
 
@@ -569,7 +575,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch (Exception e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't add talent suggestions" });
             }
             return Json(new { Success = false });
         }
@@ -591,7 +598,8 @@ namespace Talent.Services.Profile.Controllers
             }
             catch(Exception e)
             {
-                return Json(new { Success = false, e.Message });
+                // Don't send exception details (database errors, internals) to the client.
+                return Json(new { Success = false, message = "Couldn't load client list" });
             }
         }
 
