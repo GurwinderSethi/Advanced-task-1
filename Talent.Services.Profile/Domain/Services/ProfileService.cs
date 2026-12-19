@@ -12,6 +12,7 @@ using Talent.Services.Profile.Models;
 using Microsoft.AspNetCore.Http;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using Talent.Common.Security;
 using Microsoft.Extensions.Logging;
 
@@ -124,6 +125,13 @@ namespace Talent.Services.Profile.Domain.Services
             {
                 // A talent may only update their own profile, never one picked by the id in the request body.
                 if (model == null || string.IsNullOrWhiteSpace(model.Id) || model.Id != updaterId)
+                {
+                    return false;
+                }
+
+                // Refuse the whole save if a link isn't a real LinkedIn/GitHub profile URL, so a request sent
+                // without the form can't store something like "javascript:..." that runs when clicked.
+                if (!IsValidLinkedAccounts(model.LinkedAccounts))
                 {
                     return false;
                 }
@@ -398,6 +406,18 @@ namespace Talent.Services.Profile.Domain.Services
 
             return false;
 
+        }
+
+        // The same rules as the profile form (SocialMediaLinkedAccount.jsx). Empty links are allowed.
+        // \z rather than $, because in .NET $ also matches before a trailing newline.
+        private static readonly Regex LinkedInUrl = new Regex(@"^https://(www\.)?linkedin\.com/in/.{3,100}/?\z", RegexOptions.Compiled);
+        private static readonly Regex GithubUrl = new Regex(@"^https://(www\.)?github\.com/[a-zA-Z0-9\-]{1,39}/?\z", RegexOptions.Compiled);
+
+        private static bool IsValidLinkedAccounts(LinkedAccounts accounts)
+        {
+            return accounts == null
+                || ((string.IsNullOrEmpty(accounts.LinkedIn) || LinkedInUrl.IsMatch(accounts.LinkedIn))
+                    && (string.IsNullOrEmpty(accounts.Github) || GithubUrl.IsMatch(accounts.Github)));
         }
 
         private const long MaxPhotoBytes = 5 * 1024 * 1024;
